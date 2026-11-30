@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0b3b">
+<title>Marlenis · 15 años de magia</title>
+<style>
+/* =========================================================
+   MARLENIS · 15 AÑOS — Experiencia de cuento interactiva
+   Archivo único: HTML + CSS + JavaScript, sin dependencias.
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap');
+
+:root{
+  --night:#100722; --deep:#1a0b3b; --purple:#3b1a7a; --violet:#9b5de5;
+  --gold:#f5c542; --pink:#ff7ac6; --cream:#f6e7c8; --ink:#39214f;
+  --glass:rgba(43,21,83,.66); --line:rgba(245,197,66,.56);
+  --shadow:0 18px 60px rgba(0,0,0,.42),0 0 35px rgba(155,93,229,.2);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:#fff4df;background:
+ radial-gradient(ellipse at 50% 0%,#452078 0%,#211044 42%,#100722 100%);
+ font-family:"Nunito",sans-serif}
+button{font:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+.aurora{position:fixed;inset:-20%;z-index:-2;pointer-events:none;background:
+ radial-gradient(ellipse at 15% 30%,rgba(155,93,229,.15),transparent 38%),
+ radial-gradient(ellipse at 80% 55%,rgba(255,122,198,.11),transparent 35%);
+ animation:aurora 16s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate(3%,-2%) scale(1.08);filter:hue-rotate(18deg)}}
+#sparkLayer{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.spark{position:absolute;pointer-events:none;color:#ffe7a0;text-shadow:0 0 12px #ffb9ff;animation:sparkFly .8s ease-out forwards}
+@keyframes sparkFly{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.7) rotate(60deg)}}
+header{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#130827d9,transparent);pointer-events:none}
+header>*{pointer-events:auto}
+.brand{font-family:"Cinzel Decorative",serif;color:#ffe5a1;font-size:.72rem;letter-spacing:.08em;text-shadow:0 0 12px #f5c54288}
+.header-actions{display:flex;gap:8px}
+.icon-btn{width:42px;height:42px;border:1px solid #f5c54277;border-radius:50%;background:#28134bd9;color:#ffe9b3;font-size:1.1rem;box-shadow:0 0 15px #9b5de555}
+.screen{display:none;min-height:100svh;padding:86px 17px 42px;align-items:center;justify-content:center;position:relative;isolation:isolate}
+.screen.active{display:flex;animation:screenIn .7s cubic-bezier(.2,.8,.2,1) both}
+.screen.leaving{animation:screenOut .25s ease both}
+@keyframes screenIn{from{opacity:0;transform:translateY(18px) scale(.99);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes screenOut{to{opacity:0;transform:translateY(-8px)}}
+.content{width:min(100%,980px);margin:auto;text-align:center}
+.kicker{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:#f8d987;font-weight:800}
+h1,h2,h3{margin:0}
+h1,h2{font-family:"Cinzel Decorative",serif;font-weight:700}
+h1{font-size:clamp(2.3rem,10vw,5.6rem);line-height:1.15;color:#ffe9b1;text-shadow:0 0 14px #f5c54299,0 0 38px #ff7ac677}
+h2{font-size:clamp(1.7rem,6vw,3.2rem);line-height:1.25;color:#ffe3a2;text-shadow:0 0 20px #c77bff88;margin:9px 0 12px}
+.subtitle{font-size:clamp(1rem,3.5vw,1.18rem);line-height:1.7;color:#f1e2ff;max-width:680px;margin:10px auto 22px}
+.script{font-family:"Great Vibes",cursive;color:#ffc9f0;font-size:clamp(2rem,7vw,3.3rem)}
+.gold-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:13px 23px;border:1px solid #ffe5a0;border-radius:999px;color:#fff4d4;font-weight:900;letter-spacing:.045em;background:linear-gradient(115deg,#6330a1,#a43d9d 55%,#6840b1);box-shadow:0 0 0 3px #f5c54220,inset 0 1px #ffffff66,0 0 24px #c56aff77;transition:transform .2s,filter .2s;overflow:hidden}
+.gold-button:before{content:"";position:absolute;inset:3px;border:1px solid #f5c54255;border-radius:inherit;pointer-events:none}
+.gold-button:active{transform:scale(.96);filter:brightness(1.25)}
+.gold-button:disabled{opacity:.38;filter:grayscale(.5);cursor:not-allowed}
+.back-button{position:absolute;left:14px;top:76px;border:1px solid #e9c77d66;border-radius:30px;padding:10px 15px;background:#24113dcc;color:#ffe8b6;font-weight:800}
+.glass{background:linear-gradient(145deg,rgba(74,39,119,.72),rgba(24,11,52,.78));border:1px solid rgba(245,197,66,.45);border-radius:24px;box-shadow:var(--shadow),inset 0 1px #ffffff22;backdrop-filter:blur(12px)}
+/* Portada y castillo SVG */
+.hero-content{position:relative;z-index:2}
+.castle-wrap{width:min(100%,680px);margin:0 auto -5px;filter:drop-shadow(0 0 25px #b36bff77);animation:castleFloat 7s ease-in-out infinite}
+.castle-wrap svg{width:100%;height:auto;max-height:42svh}
+@keyframes castleFloat{50%{transform:translateY(-7px)}}
+.moon{animation:moonGlow 5s ease-in-out infinite alternate;transform-origin:78% 28%}
+@keyframes moonGlow{to{filter:drop-shadow(0 0 24px #ffe4ff)}}
+.twinkle{animation:twinkle 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes twinkle{to{opacity:.25;transform:scale(.5)}}
+.intro-copy{font-family:"Great Vibes",cursive;font-size:clamp(1.65rem,5.6vw,2.5rem);line-height:1.38;color:#fff0d3;max-width:760px;margin:0 auto 23px;text-shadow:0 2px 15px #17082c}
+.intro-copy span{display:inline}
+.intro-copy .line{display:block}
+.type-cursor:after{content:"▌";color:#ffd87b;animation:blink .7s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+/* Jardín */
+.choice-grid{display:grid;grid-template-columns:1fr;gap:15px;margin:28px auto 0;max-width:740px}
+.choice{padding:22px 16px;min-height:154px;color:#fff1e2;text-align:center;cursor:pointer;transition:transform .25s,border-color .25s}
+.choice:active{transform:scale(.97)}
+.choice-icon{font-size:3.1rem;display:block;margin-bottom:9px;filter:drop-shadow(0 0 13px #ff9df4);animation:bob 3s ease-in-out infinite}
+.choice:nth-child(2) .choice-icon{animation-delay:.5s}.choice:nth-child(3) .choice-icon{animation-delay:1s}
+@keyframes bob{50%{transform:translateY(-9px) rotate(4deg)}}
+.choice strong{display:block;font-family:"Cinzel Decorative",serif;color:#ffe3a2;font-size:1rem;line-height:1.5}
+.choice small{display:block;color:#e7d7f7;margin-top:6px;font-size:.9rem}
+/* Pergamino */
+.parchment{position:relative;max-width:720px;margin:24px auto;padding:clamp(24px,6vw,48px) clamp(20px,6vw,52px);border-radius:12px 26px 12px 26px;color:var(--ink);text-align:left;background:
+ radial-gradient(ellipse at 20% 10%,#fff9e7,transparent 45%),
+ linear-gradient(135deg,#f6e7c8,#ead2ad 50%,#f8e8c9);
+ border:7px double #b98949;box-shadow:0 0 0 4px #5a2a86,0 22px 55px #080313aa,inset 0 0 30px #9a633344}
+.parchment:before,.parchment:after{content:"✦";position:absolute;color:#9b5de5;font-size:1.5rem}
+.parchment:before{top:12px;left:17px}.parchment:after{bottom:12px;right:17px}
+.parchment h3{font-family:"Great Vibes",cursive;color:#713a87;text-align:center;font-size:2.5rem;margin-bottom:18px}
+.phrase-list{list-style:none;padding:0;margin:0}
+.phrase-list li{font-family:"Nunito",sans-serif;font-weight:800;font-size:clamp(1rem,3.7vw,1.15rem);line-height:1.55;padding:10px 0;border-bottom:1px solid #8c5d7733;opacity:0;transform:translateX(-12px)}
+.phrase-list li.show{animation:phraseIn .6s ease forwards}
+@keyframes phraseIn{to{opacity:1;transform:none}}
+.phrase-list li:before{content:"♥";color:#7132a2;margin-right:11px;font-size:1.1rem}
+.parchment-foot{text-align:center;margin-top:18px;color:#713a87;font-family:"Great Vibes",cursive;font-size:2rem}
+/* Caja de regalos */
+.gift-stage{margin:24px auto 15px;display:grid;place-items:center;min-height:245px;cursor:pointer;max-width:420px}
+.gift-box{position:relative;width:190px;height:145px;filter:drop-shadow(0 12px 22px #080313aa);animation:giftHover 3s ease-in-out infinite}
+@keyframes giftHover{50%{transform:translateY(-13px) rotate(1deg)}}
+.box-base{position:absolute;bottom:0;left:12px;width:166px;height:105px;border:3px solid #f5c542;border-radius:8px 8px 18px 18px;background:linear-gradient(100deg,#38156f,#7838ae 45%,#421778);box-shadow:inset 0 0 20px #e7a6ff55}
+.box-base:before{content:"";position:absolute;left:69px;top:0;width:25px;height:100%;background:linear-gradient(90deg,#dca43b,#fff0a6,#bd7c25)}
+.box-lid{position:absolute;left:0;top:27px;width:190px;height:34px;border:3px solid #ffe28a;border-radius:8px;background:linear-gradient(#a65bd3,#57258c);z-index:3;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.box-lid:before{content:"";position:absolute;left:80px;top:0;width:25px;height:100%;background:linear-gradient(90deg,#dca43b,#fff0a6,#bd7c25)}
+.bow{position:absolute;top:-4px;left:70px;z-index:4;width:52px;height:30px}
+.bow:before,.bow:after{content:"";position:absolute;width:27px;height:24px;border:5px solid #ffe28a;border-radius:80% 20% 80% 20%;transform:rotate(28deg);background:#8d43bd}
+.bow:after{left:25px;transform:scaleX(-1) rotate(28deg)}
+.box-open .box-lid{transform:translateY(-52px) rotate(-12deg)}
+.box-open .bow{transform:translateY(-52px) rotate(-12deg);transition:.8s}
+.box-glow{position:absolute;inset:-35px;border-radius:50%;background:radial-gradient(circle,#f6c85a44,transparent 65%);animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.2);opacity:.5}}
+/* 15 regalos */
+.gift-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px auto;max-width:850px}
+.gift-tile{min-width:0;min-height:112px;padding:12px 5px;border:1px solid #d8a8ff88;border-radius:16px;color:#fff1df;background:linear-gradient(145deg,#512681dd,#21103feF);box-shadow:inset 0 0 18px #e4a5ff19,0 7px 18px #07021288;position:relative;transition:transform .2s,box-shadow .2s}
+.gift-tile:active{transform:scale(.94)}
+.gift-tile .emoji{display:block;font-size:clamp(1.55rem,6vw,2.3rem);filter:drop-shadow(0 0 9px #ff9cff);margin-bottom:6px}
+.gift-tile .gift-name{display:block;font-size:clamp(.69rem,2.5vw,.83rem);font-weight:800;line-height:1.25}
+.gift-tile .check{position:absolute;right:6px;top:4px;color:#a9ffbd;font-weight:900;display:none}
+.gift-tile.opened{border-color:#f5c542;background:linear-gradient(145deg,#633a87,#302052)}
+.gift-tile.opened .check{display:block}
+.counter{color:#f7dca0;font-weight:900;font-size:.95rem}
+.progress-track{height:8px;background:#ffffff1d;border-radius:9px;max-width:360px;margin:10px auto 0;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#9b5de5,#ff7ac6,#f5c542);border-radius:9px;transition:width .4s}
+/* Modal */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:18px;background:#080313d9;backdrop-filter:blur(9px)}
+.modal.show{display:flex;animation:fade .25s}
+.modal-card{width:min(100%,440px);padding:28px 22px 25px;text-align:center;position:relative;overflow:hidden}
+.modal-card:after{content:"";position:absolute;inset:-50%;background:conic-gradient(transparent,transparent,#ffb4f533,transparent 35%);animation:spin 8s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.modal-card>*{position:relative;z-index:1}
+.modal-emoji{font-size:3.3rem;filter:drop-shadow(0 0 14px #ffb5ff);animation:bob 2.5s infinite}
+.modal-card h3{font-family:"Great Vibes",cursive;font-size:2.5rem;color:#ffe3a2;margin:8px 0}
+.modal-card p{font-size:1.05rem;line-height:1.7;color:#f5e9ff}
+/* Carta */
+.seal-wrap{display:grid;place-items:center;margin:10px auto 20px}
+.seal{width:78px;height:78px;border-radius:50%;border:4px ridge #e8b8ff;background:radial-gradient(circle at 35% 30%,#c37aff,#5c238e 70%);color:#ffd977;font-size:2rem;box-shadow:0 0 24px #b75dff88;cursor:pointer;transition:.4s}
+.seal.broken{transform:scale(1.45) rotate(28deg);opacity:0;pointer-events:none}
+.letter-body{font-family:"Nunito",sans-serif;font-size:1rem;line-height:1.8;white-space:pre-line;min-height:180px}
+.letter-body .caret{display:inline-block;width:2px;height:1em;background:#783c8a;vertical-align:middle;animation:blink .7s infinite}
+.letter-sign{font-family:"Great Vibes",cursive;font-size:2rem;text-align:right;color:#713a87;margin-top:18px}
+/* Gatita */
+.kitty-scene{max-width:600px;margin:22px auto 0;padding:22px}
+.kitty{width:min(100%,330px);margin:auto;display:block;filter:drop-shadow(0 10px 15px #07021288);animation:kittyBreath 3.5s ease-in-out infinite}
+@keyframes kittyBreath{50%{transform:translateY(-5px) scale(1.015)}}
+.speech{background:linear-gradient(135deg,#f9e8ff,#f4d9f7);color:#54276f;border:2px solid #f5c542;border-radius:24px;padding:17px 20px;margin:0 auto 18px;max-width:440px;font-family:"Great Vibes",cursive;font-size:2rem;box-shadow:0 0 25px #ff9cff55}
+.pillow{fill:#6335a0;stroke:#f5c542;stroke-width:4}
+/* Final fireworks */
+#fireworks{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.final-title{font-size:clamp(2.2rem,9vw,5.4rem);background:linear-gradient(#fff8ce,#f5c542 45%,#c77b20);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 5px 20px #e99b3d44;filter:drop-shadow(0 0 14px #f5c54266)}
+.banner{max-width:680px;margin:22px auto 28px;padding:17px 20px;color:#59326d;background:linear-gradient(90deg,#e9b95c,#fff0c3,#e4a74c);clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%);font-family:"Great Vibes",cursive;font-size:clamp(1.5rem,5vw,2.4rem);box-shadow:0 0 24px #f5c54255}
+.music-hint{font-size:.75rem;color:#cdb9e7;margin-top:8px}
+@media(min-width:650px){
+ .choice-grid{grid-template-columns:repeat(3,1fr)}
+ .gift-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+ .gift-tile{min-height:130px}
+ .screen{padding-top:95px;padding-bottom:60px}
+ .back-button{top:90px;left:max(20px,calc((100vw - 980px)/2))}
+}
+@media(max-width:370px){.gift-grid{gap:7px}.gift-tile{min-height:102px;padding:9px 3px}.gift-tile .gift-name{font-size:.65rem}.brand{font-size:.62rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas><div class="aurora"></div><div id="sparkLayer"></div>
+<header><div class="brand">✧ MARLENIS · XV ✧</div><div class="header-actions">
+<button class="icon-btn" id="musicToggle" aria-label="Activar música" title="Música">♫</button>
+<button class="icon-btn" id="homeBtn" aria-label="Volver al inicio" title="Inicio">⌂</button>
+</div></header>
+
+<!-- 1. PORTADA -->
+<main>
+<section class="screen active" id="cover">
+<div class="content hero-content">
+<div class="castle-wrap" aria-label="Castillo mágico bajo la luna">
+<svg viewBox="0 0 700 390" role="img">
+<defs>
+ <linearGradient id="castleStone" x2="0" y2="1"><stop stop-color="#d9b3ff"/><stop offset=".48" stop-color="#8051b7"/><stop offset="1" stop-color="#321450"/></linearGradient>
+ <linearGradient id="moonGrad"><stop stop-color="#fff5d4"/><stop offset="1" stop-color="#e7a6ed"/></linearGradient>
+ <linearGradient id="windowGrad"><stop stop-color="#fff5a9"/><stop offset="1" stop-color="#ff8bd1"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle class="moon" cx="540" cy="105" r="75" fill="url(#moonGrad)" opacity=".95" filter="url(#glow)"/>
+<g fill="#fff5c8"><path class="twinkle" d="M94 48l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/><path class="twinkle" d="M620 36l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><circle cx="180" cy="92" r="3"/><circle cx="455" cy="45" r="2"/><circle cx="650" cy="190" r="3"/></g>
+<path d="M0 330Q160 275 330 320T700 305V390H0Z" fill="#21103b"/>
+<path d="M50 330V205h82v125M132 330V150h90v180M220 330V210h75v120M295 330V125h110v205M410 330V205h75v125M480 330V165h82v165M562 330V220h75v110" fill="url(#castleStone)" stroke="#e8c5ff" stroke-width="3"/>
+<g fill="#9b5de5" stroke="#f4d5ff" stroke-width="3"><path d="M40 207l51-95 51 95z"/><path d="M122 152l55-100 55 100z"/><path d="M282 127l68-112 68 112z"/><path d="M466 167l55-98 55 98z"/><path d="M550 222l53-90 53 90z"/></g>
+<g fill="#ffe7a1" filter="url(#glow)"><path d="M326 330v-64q24-52 48 0v64z"/><rect x="160" y="208" width="15" height="28" rx="7"/><rect x="360" y="160" width="15" height="30" rx="7"/><rect x="510" y="206" width="14" height="28" rx="7"/></g>
+<path d="M0 352Q160 318 300 354T700 345" stroke="#d49bff" stroke-width="4" fill="none" opacity=".7"/>
+<g fill="#ff7ac6"><circle cx="80" cy="330" r="5"/><circle cx="104" cy="339" r="4"/><circle cx="605" cy="335" r="5"/><circle cx="630" cy="342" r="4"/></g>
+</svg></div>
+<div class="kicker">Una pequeña galaxia hecha para ti</div>
+<div class="intro-copy" id="introText" aria-label="Hay personas que hacen nuestro mundo más bonito... Esta pequeña galaxia fue creada para una de ellas. Para Marlenis, en sus 15 años."></div>
+<button class="gold-button" id="enterGarden">ENTRAR A TU UNIVERSO ✨</button>
+</div></section>
+
+<!-- 2. JARDÍN -->
+<section class="screen" id="garden"><button class="back-button" data-back="cover">← Volver</button><div class="content">
+<div class="kicker">Un lugar donde florece nuestra amistad</div><h2>El Jardín de los Recuerdos</h2>
+<p class="subtitle">Hay cosas bonitas que merecen detener el tiempo un instante. Elige una lucecita para descubrirlas. 💜</p>
+<div class="choice-grid">
+<button class="choice glass" data-screen="admire"><span class="choice-icon">🌹</span><strong>Cosas bonitas que admiro de ti</strong><small>Una flor para recordarte lo especial que eres</small></button>
+<button class="choice glass" data-screen="special"><span class="choice-icon">⭐</span><strong>Razones por las que eres especial</strong><small>Una estrella con un mensaje para ti</small></button>
+<button class="choice glass" data-screen="wishes"><span class="choice-icon">🦋</span><strong>Deseos que tengo para tu futuro</strong><small>Una mariposa llena de buenos deseos</small></button>
+</div>
+<div style="margin-top:28px"><button class="gold-button" data-screen="giftIntro">Descubrir los 15 regalos 🎁</button></div>
+</div></section>
+
+<!-- 3. ADMIRACIÓN -->
+<section class="screen" id="admire"><button class="back-button" data-back="garden">← Jardín</button><div class="content">
+<div class="kicker">Una flor para Marlenis</div><h2>Cosas bonitas que admiro de ti</h2>
+<div class="parchment"><h3>Unas verdades bonitas ♡</h3><ul class="phrase-list" id="admireList">
+<li>Tu sonrisa, que puede iluminar hasta un día gris.</li><li>Tu gran corazón y la forma en que puedes hacer sentir bien a otros.</li><li>Tu fuerza, incluso cuando las cosas no son fáciles.</li><li>Tu alegría y esa manera tan tuya de darle color a la vida.</li><li>Que eres tú misma, y eso ya es algo maravilloso.</li></ul><div class="parchment-foot">¡Eres increíble, Marlenis! ♡</div></div>
+<button class="gold-button" data-screen="garden">Volver al jardín ✨</button>
+</div></section>
+
+<!-- PANTALLAS CORTAS DEL JARDÍN -->
+<section class="screen" id="special"><button class="back-button" data-back="garden">← Jardín</button><div class="content"><div class="kicker">Una estrella para ti</div><h2>Razones por las que eres especial</h2><div class="parchment"><h3>Brillas a tu manera ⭐</h3><ul class="phrase-list" id="specialList"><li>Porque no existe otra persona exactamente como tú.</li><li>Porque tu amistad es un regalo que valoro muchísimo.</li><li>Porque mereces cariño, respeto y cosas buenas.</li><li>Porque tienes sueños que merecen hacerse realidad.</li><li>Porque incluso sin darte cuenta, puedes alegrar el día de alguien.</li></ul><div class="parchment-foot">Nunca dudes de tu luz. ♡</div></div></div></section>
+<section class="screen" id="wishes"><button class="back-button" data-back="garden">← Jardín</button><div class="content"><div class="kicker">Una mariposa de buenos deseos</div><h2>Deseos para tu futuro</h2><div class="parchment"><h3>Que la vida te abrace 🦋</h3><ul class="phrase-list" id="wishesList"><li>Que nunca te falten razones para sonreír.</li><li>Que tengas valentía para perseguir todo lo que sueñas.</li><li>Que encuentres amistades sinceras y personas que te cuiden.</li><li>Que Dios guíe tus pasos y llene tu camino de paz.</li><li>Que tus próximos años estén llenos de aventuras hermosas.</li></ul><div class="parchment-foot">Lo más bonito está por venir. ♡</div></div></div></section>
+
+<!-- 4. CAJA -->
+<section class="screen" id="giftIntro"><button class="back-button" data-back="garden">← Jardín</button><div class="content">
+<div class="kicker">Quince pequeñas sorpresas</div><h2>La Caja de los 15 Regalos</h2><p class="subtitle">Una cajita llena de palabras, deseos y cariño. Tócala para abrirla. ✨</p>
+<div class="gift-stage" id="giftStage" role="button" tabindex="0" aria-label="Abrir caja de regalos"><div class="gift-box" id="giftBox"><div class="box-glow"></div><div class="box-base"></div><div class="box-lid"></div><div class="bow"></div></div></div>
+<button class="gold-button" id="openGifts">Abrir la caja 💜</button>
+</div></section>
+
+<!-- 5. CUADRÍCULA -->
+<section class="screen" id="gifts"><button class="back-button" data-back="giftIntro">← Caja</button><div class="content">
+<div class="kicker">Abre cada sorpresa a tu ritmo</div><h2>Quince regalos para ti</h2><p class="subtitle">Toca cada regalo y descubre lo que guarda. No hay prisa. 💗</p>
+<div class="gift-grid" id="giftGrid"></div><div class="counter" id="giftCounter">0 de 15 descubiertos</div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<button class="gold-button" id="toLetter" disabled style="margin-top:22px">Ver mi carta 💌</button>
+</div></section>
+
+<!-- 6. CARTA -->
+<section class="screen" id="letter"><button class="back-button" data-back="gifts">← Regalos</button><div class="content">
+<div class="kicker">Un mensaje escrito desde el corazón</div><h2>Una carta para ti</h2>
+<div class="parchment" style="text-align:center">
+<div class="seal-wrap"><button class="seal" id="seal" aria-label="Romper sello y abrir carta">♛</button></div>
+<div class="kicker" style="color:#8751a0">Toca el sello para abrir tu carta</div>
+<div class="letter-body" id="letterBody" aria-live="polite"></div>
+<div class="letter-sign" id="letterSign" hidden>Con mucho cariño,<br>Tu mejor amigo. ♡</div>
+</div>
+<button class="gold-button" id="toKitty" hidden>Continuar ✨</button>
+</div></section>
+
+<!-- 7. GATITA -->
+<section class="screen" id="kitty"><button class="back-button" data-back="letter">← Carta</button><div class="content">
+<div class="kicker">Un último regalito antes del gran final</div><h2>Un mensajito especial</h2>
+<div class="kitty-scene glass">
+<div class="speech">Gracias por existir, Marlenis. ♡<br>Tu amistad hace mi vida más especial.</div>
+<svg class="kitty" viewBox="0 0 420 290" role="img" aria-label="Gatita con corona dormida sobre un cojín morado">
+<defs><linearGradient id="fur" x2="0" y2="1"><stop stop-color="#fff0e7"/><stop offset="1" stop-color="#c9b3d8"/></linearGradient><linearGradient id="pillow" x2="0" y2="1"><stop stop-color="#9860c7"/><stop offset="1" stop-color="#47216f"/></linearGradient></defs>
+<ellipse cx="210" cy="240" rx="174" ry="36" fill="#130923" opacity=".45"/>
+<path d="M48 205Q65 157 145 170Q218 128 294 170Q355 177 372 216Q345 268 211 267Q73 269 48 205Z" fill="url(#pillow)" stroke="#f5c542" stroke-width="4"/>
+<path d="M112 205Q75 178 105 145Q125 120 150 145Q181 165 225 150Q285 132 318 169Q338 199 302 220Q249 251 159 229Z" fill="url(#fur)" stroke="#8e6aa7" stroke-width="3"/>
+<path d="M121 157L111 92Q147 103 163 143Z" fill="#f4e6ee" stroke="#8e6aa7" stroke-width="4"/><path d="M264 145Q282 105 319 98L303 166Z" fill="#f4e6ee" stroke="#8e6aa7" stroke-width="4"/>
+<path d="M125 116L119 102L145 119Z M288 122L311 107L301 137Z" fill="#e89abf"/>
+<ellipse cx="211" cy="171" rx="86" ry="69" fill="url(#fur)" stroke="#8e6aa7" stroke-width="3"/>
+<path d="M164 173Q180 190 195 173M225 173Q241 190 257 173" stroke="#5c3c6d" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M205 188q7-7 14 0q-7 11-14 0" fill="#bd709c"/><path d="M212 197q-8 12-18 5M212 197q8 12 18 5" stroke="#6a496e" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M128 165l-35-8M129 179l-38 5M292 165l36-8M291 179l39 5" stroke="#9d7e9f" stroke-width="2" stroke-linecap="round"/>
+<path d="M166 108L180 66L211 92L239 58L258 110Z" fill="#f5c542" stroke="#fff0a4" stroke-width="4" stroke-linejoin="round"/><circle cx="211" cy="95" r="7" fill="#ff7ac6"/>
+<path d="M125 215Q99 230 117 245Q137 257 158 230M282 221Q310 247 329 226" fill="none" stroke="#b9a0c8" stroke-width="16" stroke-linecap="round"/>
+<g fill="#ff7ac6"><path d="M77 112q-12-17 0-25q12 8 0 25q17-12 25 0q-8 12-25 0" opacity=".8"/><path d="M346 127q-10-14 0-21q10 7 0 21q14-10 21 0q-7 10-21 0" opacity=".8"/></g>
+</svg>
+</div>
+<button class="gold-button" data-screen="final" style="margin-top:24px">Ver la última sorpresa ✨</button>
+</div></section>
+
+<!-- 8. FINAL -->
+<section class="screen" id="final"><canvas id="fireworks"></canvas><div class="content">
+<div class="kicker">Hoy comienza un capítulo precioso</div><div style="font-size:3.2rem;filter:drop-shadow(0 0 15px #f5c542)">♛</div>
+<h1 class="final-title">¡FELICES 15,<br>MARLENIS!</h1>
+<div class="banner">Que tu historia sea tan extraordinaria como el universo que llevas dentro. ♡</div>
+<p class="subtitle">Que nunca dejes de soñar, de reír y de brillar con esa luz que te hace única.</p>
+<div style="font-size:2rem;margin:15px">💜 ✨ 🦋 🌹</div>
+<button class="gold-button" id="finishBtn">Gracias por este momento ✨</button>
+<p class="music-hint">Hecho con cariño, especialmente para ti.</p>
+</div></section>
+</main>
+
+<!-- Modal de regalos -->
+<div class="modal" id="giftModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal-card glass"><div class="modal-emoji" id="modalEmoji">💜</div><h3 id="modalTitle">Un regalo para ti</h3><p id="modalMessage"></p><button class="gold-button" id="modalClose">Guardar en mi corazón ♡</button></div>
+</div>
+
+<!-- Audio opcional: cambia la ruta por tu archivo, por ejemplo src="musica.mp3".
+     Se mantiene apagado por defecto y requiere interacción para reproducir. -->
+<audio id="bgMusic" src="musica.mp3" loop preload="none"></audio>
+
+<script>
+/* =========================================================
+   1. CONTENIDO EDITABLE: mensajes de los 15 regalos y carta
+   ========================================================= */
+const REGALOS = [
+ {icon:"💗",name:"Una razón especial",message:"Porque tu amistad es una de esas cosas bonitas que hacen que la vida tenga más color. Me alegra tenerte cerca y poder llamarte mi mejor amiga."},
+ {icon:"👑",name:"Un cumplido",message:"Tienes una luz que es solo tuya. No necesitas parecerte a nadie ni demostrar nada para ser increíble: siendo tú ya eres especial."},
+ {icon:"🌠",name:"Un deseo para tu futuro",message:"Deseo que tus sueños crezcan contigo y que tengas valentía para perseguirlos. Que un día mires atrás y sonrías por todo lo que lograste."},
+ {icon:"🎀",name:"Una frase bonita",message:"Nunca apagues tu brillo para encajar en lugares donde no puedes ser tú. El mundo necesita precisamente esa versión tan especial de Marlenis."},
+ {icon:"💌",name:"Un recuerdo",message:"Ojalá nuestra amistad siga llenándose de momentos que algún día recordemos entre risas. Todavía nos quedan muchas historias bonitas por vivir."},
+ {icon:"🤝",name:"Una promesa",message:"Prometo valorar esta amistad y estar presente en los buenos momentos y también cuando los días se pongan un poquito difíciles. No tienes que poder con todo sola."},
+ {icon:"⭐",name:"Una estrella de la suerte",message:"Que la suerte te encuentre persiguiendo tus sueños, que las oportunidades bonitas lleguen a tu vida y que nunca te falten motivos para tener esperanza."},
+ {icon:"🌷",name:"Un mensaje de ánimo",message:"Si alguna vez dudas de ti, recuerda todo lo que has superado. Eres más capaz y más fuerte de lo que imaginas. Paso a paso también se llega lejos."},
+ {icon:"🐱",name:"Una pequeña broma",message:"¡Actualización desbloqueada! Marlenis versión 15.0: +15 de magia, +15 de aventuras, sonrisa mejorada y brillo legendario. No se permite desinstalar. 😂"},
+ {icon:"🎵",name:"Una canción dedicada",message:"Ojalá siempre tengas una canción que te haga bailar cuando estés feliz y otra que te abrace cuando necesites calma. Que tu vida tenga una banda sonora preciosa."},
+ {icon:"🌸",name:"Un deseo de felicidad",message:"Te deseo días tranquilos, carcajadas inesperadas, abrazos sinceros, amistades bonitas y muchísimas razones pequeñas y grandes para ser feliz."},
+ {icon:"☁️",name:"Para cuando estés triste",message:"No tienes que estar bien todo el tiempo. Date permiso para descansar, llorar si hace falta y volver a intentarlo mañana. Tu valor no cambia por un día difícil."},
+ {icon:"🧸",name:"Un agradecimiento",message:"Gracias por tu amistad, por tu confianza y por todos esos pequeños detalles que hacen que tenerte en mi vida sea algo que valoro muchísimo."},
+ {icon:"🕊️",name:"Una bendición",message:"Que Dios cuide tu corazón, ilumine tus decisiones, te dé sabiduría y llene esta nueva etapa de paz, personas buenas y oportunidades hermosas."},
+ {icon:"📖",name:"Una carta especial",message:"Marlenis, tu historia apenas está comenzando. Ojalá cada capítulo te acerque a tus sueños y esté lleno de amor, aprendizaje, aventuras y momentos inolvidables. ¡Felices 15!"}
+];
+
+const CARTA = `Querida Marlenis:
+
+Hoy no es un día cualquiera. Hoy celebramos tus 15 años, una etapa preciosa que apenas comienza.
+
+Quiero que sepas que eres una persona muy especial y que me alegra muchísimo tenerte en mi vida. Más que una amiga, eres como una hermana.
+
+Espero que nunca olvides lo valiosa que eres y que siempre tengas motivos para sonreír.
+
+Que esta nueva etapa esté llena de sueños cumplidos, aventuras, felicidad y momentos inolvidables.
+
+¡Felices 15 años, Marlenis!`;
+
+/* =========================================================
+   2. NAVEGACIÓN ENTRE PANTALLAS
+   ========================================================= */
+const screens=[...document.querySelectorAll(".screen")];
+let currentScreen="cover";
+function showScreen(id){
+ const next=document.getElementById(id); if(!next || id===currentScreen)return;
+ const current=document.getElementById(currentScreen);
+ if(current){current.classList.add("leaving");setTimeout(()=>current.classList.remove("active","leaving"),240);}
+ next.classList.add("active"); currentScreen=id; window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"});
+ if(id==="admire"||id==="special"||id==="wishes")animateList(id+"List");
+ if(id==="final")startFireworks();
+}
+document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.screen)));
+document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.back)));
+document.getElementById("enterGarden").addEventListener("click",()=>showScreen("garden"));
+document.getElementById("homeBtn").addEventListener("click",()=>showScreen("cover"));
+document.getElementById("finishBtn").addEventListener("click",()=>{showScreen("cover");sparkleBurst(innerWidth/2,innerHeight/2,30);});
+
+/* Typewriter para la portada */
+const introLines=["Hay personas que hacen nuestro mundo más bonito...","Esta pequeña galaxia fue creada para una de ellas.","Para Marlenis, en sus 15 años."];
+const intro=document.getElementById("introText");let typingStarted=false;
+function typeIntro(){
+ if(typingStarted)return;typingStarted=true;let line=0,char=0;
+ function tick(){
+  if(line>=introLines.length){intro.classList.remove("type-cursor");return;}
+  if(char===0){const span=document.createElement("span");span.className="line";intro.appendChild(span);}
+  const target=intro.lastElementChild;target.textContent=introLines[line].slice(0,char+1);char++;
+  if(char<introLines[line].length){setTimeout(tick,34);}else{line++;char=0;setTimeout(tick,430);}
+ }
+ intro.classList.add("type-cursor");tick();
+}
+
+/* Frases de pergamino aparecen una por una */
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function animateList(id){
+ const list=document.getElementById(id);if(!list||list.dataset.animated)return;
+ list.dataset.animated="1";
+ [...list.children].forEach((li,i)=>setTimeout(()=>li.classList.add("show"),reducedMotion?0:i*380));
+}
+
+/* =========================================================
+   3. CAJA Y CUADRÍCULA DE 15 REGALOS
+   ========================================================= */
+const giftBox=document.getElementById("giftBox");
+function openGiftBox(){giftBox.classList.add("box-open");sparkleBurst(innerWidth/2,innerHeight*.48,36);setTimeout(()=>showScreen("gifts"),700);}
+document.getElementById("openGifts").addEventListener("click",openGiftBox);
+document.getElementById("giftStage").addEventListener("click",openGiftBox);
+document.getElementById("giftStage").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGiftBox();}});
+
+const opened=new Set(),grid=document.getElementById("giftGrid");
+const counter=document.getElementById("giftCounter"),progress=document.getElementById("progressFill");
+const modal=document.getElementById("giftModal");
+REGALOS.forEach((gift,index)=>{
+ const button=document.createElement("button");button.className="gift-tile";
+ button.innerHTML=`<span class="check" aria-hidden="true">✓</span><span class="emoji">${gift.icon}</span><span class="gift-name">${gift.name}</span>`;
+ button.setAttribute("aria-label",`Abrir regalo ${index+1}: ${gift.name}`);
+ button.addEventListener("click",()=>openGift(index,button));grid.appendChild(button);
+});
+function openGift(index,button){
+ const gift=REGALOS[index];opened.add(index);button.classList.add("opened");
+ counter.textContent=`${opened.size} de 15 descubiertos ${opened.size===15?"🎉": "✨"}`;
+ progress.style.width=(opened.size/15*100)+"%";
+ document.getElementById("modalEmoji").textContent=gift.icon;
+ document.getElementById("modalTitle").textContent=gift.name;
+ document.getElementById("modalMessage").textContent=gift.message;
+ modal.classList.add("show");sparkleBurst(innerWidth/2,innerHeight/2,22);
+ if(opened.size===15){document.getElementById("toLetter").disabled=false;document.getElementById("toLetter").textContent="¡Ver mi carta! 💌";}
+}
+function closeGiftModal(){modal.classList.remove("show")}
+document.getElementById("modalClose").addEventListener("click",closeGiftModal);
+modal.addEventListener("click",e=>{if(e.target===modal)closeGiftModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeGiftModal();}});
+document.getElementById("toLetter").addEventListener("click",()=>{if(opened.size===15)showScreen("letter");});
+
+/* =========================================================
+   4. CARTA: sello y escritura progresiva
+   ========================================================= */
+const seal=document.getElementById("seal"),letterBody=document.getElementById("letterBody");
+let letterStarted=false;
+seal.addEventListener("click",()=>{
+ if(letterStarted)return;letterStarted=true;seal.classList.add("broken");sparkleBurst(innerWidth/2,innerHeight*.48,35);
+ setTimeout(()=>{
+  seal.parentElement.style.display="none";
+  let i=0;const speed=reducedMotion?0:23;
+  function write(){if(i<CARTA.length){letterBody.textContent+=CARTA[i++];setTimeout(write,speed);}else{
+   document.getElementById("letterSign").hidden=false;document.getElementById("toKitty").hidden=false;
+  }}write();
+ },350);
+});
+document.getElementById("toKitty").addEventListener("click",()=>showScreen("kitty"));
+
+/* =========================================================
+   5. DESTELLOS AL TOCAR Y PARTÍCULAS
+   ========================================================= */
+const sparkLayer=document.getElementById("sparkLayer");
+function sparkleBurst(x,y,count=12){
+ const glyphs=["✦","✧","♥","✨","⋆"];
+ for(let i=0;i<count;i++){
+  const s=document.createElement("span");s.className="spark";s.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+  s.style.left=x+"px";s.style.top=y+"px";s.style.setProperty("--dx",(Math.random()*130-65)+"px");s.style.setProperty("--dy",(Math.random()*-120-15)+"px");
+  s.style.fontSize=(10+Math.random()*14)+"px";sparkLayer.appendChild(s);setTimeout(()=>s.remove(),900);
+ }
+}
+document.addEventListener("pointerdown",e=>{if(e.target.closest("button,.gift-stage"))sparkleBurst(e.clientX,e.clientY,7);},{passive:true});
+
+/* =========================================================
+   6. CIELO ESTRELLADO, PARALLAX Y LUCIÉRNAGAS
+   ========================================================= */
+const sky=document.getElementById("sky"),ctx=sky.getContext("2d");
+let stars=[],fireflies=[],w=0,h=0,parallax={x:0,y:0};
+function resizeSky(){
+ const dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
+ sky.width=Math.floor(w*dpr);sky.height=Math.floor(h*dpr);sky.style.width=w+"px";sky.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
+ stars=Array.from({length:Math.min(150,Math.floor(w*h/5500))},()=>({x:Math.random()*w,y:Math.random()*h,r:.4+Math.random()*1.5,a:.25+Math.random()*.7,s:.003+Math.random()*.012,p:Math.random()*6.28}));
+ fireflies=Array.from({length:Math.max(12,Math.floor(w/28))},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.25,p:Math.random()*6.28}));
+}
+function drawSky(){
+ ctx.clearRect(0,0,w,h);
+ for(const s of stars){s.p+=s.s;const alpha=s.a*(.62+.38*Math.sin(s.p));ctx.globalAlpha=alpha;ctx.fillStyle="#fff2d3";ctx.shadowBlur=8;ctx.shadowColor="#e5b7ff";ctx.beginPath();ctx.arc(s.x+parallax.x*.15,s.y+parallax.y*.15,s.r,0,Math.PI*2);ctx.fill();}
+ for(const f of fireflies){f.x+=f.vx;f.y+=f.vy;f.p+=.035;if(f.x<0||f.x>w)f.vx*=-1;if(f.y<0||f.y>h)f.vy*=-1;ctx.globalAlpha=.25+.55*(.5+.5*Math.sin(f.p));ctx.fillStyle="#ffdb79";ctx.shadowBlur=13;ctx.shadowColor="#ffb3ef";ctx.beginPath();ctx.arc(f.x,f.y,2.1,0,Math.PI*2);ctx.fill();}
+ ctx.globalAlpha=1;ctx.shadowBlur=0;
+ if(!reducedMotion)requestAnimationFrame(drawSky);
+}
+window.addEventListener("resize",resizeSky);window.addEventListener("pointermove",e=>{parallax.x=(e.clientX/w-.5)*18;parallax.y=(e.clientY/h-.5)*18;},{passive:true});
+resizeSky();drawSky();if(reducedMotion){/* static starfield is drawn once */}
+typeIntro();
+
+/* =========================================================
+   7. FUEGOS ARTIFICIALES EN CANVAS PARA EL FINAL
+   ========================================================= */
+const fw=document.getElementById("fireworks"),fx=fw.getContext("2d");
+let fwParticles=[],fwRunning=false,fwWidth=0,fwHeight=0,lastLaunch=0;
+function resizeFireworks(){const dpr=Math.min(devicePixelRatio||1,2);fwWidth=innerWidth;fwHeight=innerHeight;fw.width=fwWidth*dpr;fw.height=fwHeight*dpr;fw.style.width=fwWidth+"px";fw.style.height=fwHeight+"px";fx.setTransform(dpr,0,0,dpr,0,0);}
+window.addEventListener("resize",resizeFireworks);resizeFireworks();
+function burst(x,y){
+ const colors=["#f5c542","#ff7ac6","#d9a6ff","#fff0c8","#9b5de5"];
+ for(let i=0;i<42;i++){const a=Math.PI*2*i/42+Math.random()*.08,spd=1+Math.random()*3.2;fwParticles.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:1,color:colors[Math.floor(Math.random()*colors.length)],size:1+Math.random()*2});}
+}
+function fireworkLoop(t){
+ if(!fwRunning)return;fx.clearRect(0,0,fwWidth,fwHeight);
+ if(t-lastLaunch>850){burst(Math.random()*fwWidth,Math.random()*fwHeight*.48+40);lastLaunch=t;}
+ fwParticles=fwParticles.filter(p=>p.life>.02);
+ for(const p of fwParticles){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.99;p.life-=.012;fx.globalAlpha=p.life;fx.fillStyle=p.color;fx.shadowBlur=12;fx.shadowColor=p.color;fx.beginPath();fx.arc(p.x,p.y,p.size,0,Math.PI*2);fx.fill();}
+ fx.globalAlpha=1;fx.shadowBlur=0;requestAnimationFrame(fireworkLoop);
+}
+function startFireworks(){if(fwRunning||reducedMotion)return;fwRunning=true;resizeFireworks();for(let i=0;i<4;i++)burst(Math.random()*fwWidth,Math.random()*fwHeight*.45+30);requestAnimationFrame(fireworkLoop);}
+
+/* =========================================================
+   8. MÚSICA OPCIONAL (apagada por defecto)
+   ========================================================= */
+const audio=document.getElementById("bgMusic"),musicToggle=document.getElementById("musicToggle");
+let musicOn=false;
+musicToggle.addEventListener("click",async()=>{
+ if(!audio.getAttribute("src")||audio.getAttribute("src")==="musica.mp3"){
+  musicToggle.textContent=musicOn?"♫":"♪";musicToggle.title="Añade tu archivo de música y cambia src='musica.mp3'";return;
+ }
+ try{if(!musicOn){await audio.play();musicOn=true;musicToggle.textContent="♫";}else{audio.pause();musicOn=false;musicToggle.textContent="♪";}}catch(err){musicOn=false;musicToggle.textContent="♪";}
+});
+</script>
+</body>
+</html>
